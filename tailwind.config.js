@@ -53,8 +53,21 @@ module.exports = {
       animation: {
         'spin-slow': 'spin 2s linear infinite',
         'shimmer': 'shimmer 2s infinite',
+        'shimmer-sweep': 'shimmer-sweep 2s linear infinite',
         'noise-overlay': 'noise-overlay 10s infinite',
+        'noise-shift': 'noise-shift 8s linear infinite',
         'gradient-border': 'gradient-border 5s infinite linear',
+        'gradient-shift': 'gradient-shift 3s ease infinite',
+        'gradient-shift-slow': 'gradient-shift 4s ease infinite',
+        'aurora-shift': 'aurora-shift 8s ease infinite',
+        'float-orb-1': 'float-orb-1 25s ease-in-out infinite',
+        'float-orb-2': 'float-orb-2 30s ease-in-out infinite',
+        'float-orb-3': 'float-orb-3 35s ease-in-out infinite',
+        'ripple': 'ripple 0.6s ease-out',
+        'diagonal-reveal': 'diagonal-reveal 1s ease-out forwards',
+        'bounce-subtle': 'bounce-subtle 2s ease-in-out infinite',
+        'float-gentle': 'float-gentle 3s ease-in-out infinite',
+        'pulse-ring': 'pulse-ring 2s ease-out infinite',
       },
       keyframes: {
         shimmer: {
@@ -62,15 +75,72 @@ module.exports = {
           '50%': { transform: 'translateX(0)', opacity: '1' },
           '100%': { transform: 'translateX(100%)', opacity: '0.5' },
         },
+        'shimmer-sweep': {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
         'noise-overlay': {
           '0%': { 'background-position': '0% 50%' },
           '50%': { 'background-position': '100% 50%' },
           '100%': { 'background-position': '0% 50%' },
         },
+        'noise-shift': {
+          '0%': { 'background-position': '0 0' },
+          '100%': { 'background-position': '500px 500px' },
+        },
         'gradient-border': {
           '0%': { 'background-position': '0% 0%' },
-          '100%': { 'background-position': '100% 0%' },
+          '100%': { 'background-position': '200% 0%' },
         },
+        'gradient-shift': {
+          '0%, 100%': { 'background-position': '0% 50%' },
+          '50%': { 'background-position': '100% 50%' },
+        },
+        'aurora-shift': {
+          '0%, 100%': { 'background-position': '0% 50%' },
+          '50%': { 'background-position': '100% 50%' },
+        },
+        'float-orb-1': {
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+          '33%': { transform: 'translate(60px, -40px) scale(1.15)' },
+          '66%': { transform: 'translate(-30px, 30px) scale(0.9)' },
+        },
+        'float-orb-2': {
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+          '33%': { transform: 'translate(-50px, 50px) scale(1.1)' },
+          '66%': { transform: 'translate(40px, -20px) scale(0.95)' },
+        },
+        'float-orb-3': {
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+          '33%': { transform: 'translate(30px, 40px) scale(1.08)' },
+          '66%': { transform: 'translate(-40px, -30px) scale(0.92)' },
+        },
+        'ripple': {
+          '0%': { transform: 'scale(0)', opacity: '0.5' },
+          '100%': { transform: 'scale(4)', opacity: '0' },
+        },
+        'diagonal-reveal': {
+          '0%': { 'clip-path': 'polygon(0 0, 100% 0, 100% 0, 0 0)' },
+          '100%': { 'clip-path': 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
+        },
+        'bounce-subtle': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(8px)' },
+        },
+        'float-gentle': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        'pulse-ring': {
+          '0%': { transform: 'scale(0.8)', opacity: '0.5' },
+          '100%': { transform: 'scale(2)', opacity: '0' },
+        },
+      },
+      clipPath: {
+        'diagonal': 'polygon(0 0, 100% 0, 100% 85%, 0 100%)',
+        'diagonal-reverse': 'polygon(0 15%, 100% 0, 100% 100%, 0 100%)',
+        'diagonal-subtle': 'polygon(0 0, 100% 0, 100% 92%, 0 100%)',
+        'diagonal-reverse-subtle': 'polygon(0 8%, 100% 0, 100% 100%, 0 100%)',
       },
       backdropFilter: {
         'heavy': 'blur(20px) saturate(180%)',

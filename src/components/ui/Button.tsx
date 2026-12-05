@@ -1,14 +1,15 @@
-import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes } from 'react';
+import { forwardRef, useRef, useCallback } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent } from 'react';
 import { clsx } from 'clsx';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'outline';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'gradient' | 'glass';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loading?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   fullWidth?: boolean;
+  ripple?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -23,17 +24,65 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       fullWidth = false,
       className = '',
       disabled,
+      ripple = true,
+      onMouseDown,
       ...props
     },
     ref
   ) => {
-    const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-300 focus-visible-ring disabled:opacity-50 disabled:cursor-not-allowed';
+    const rippleRef = useRef<HTMLButtonElement>(null);
+
+    const handleMouseDown = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+      if (!ripple || !rippleRef.current) return;
+
+      const rect = rippleRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Create ripple element
+      const rippleEl = document.createElement('span');
+      rippleEl.className = 'absolute rounded-full bg-white/30 pointer-events-none';
+      rippleEl.style.cssText = `
+        left: ${x}px;
+        top: ${y}px;
+        width: 0;
+        height: 0;
+        transform: translate(-50%, -50%);
+        animation: ripple 0.6s ease-out forwards;
+      `;
+      rippleRef.current.appendChild(rippleEl);
+
+      // Clean up after animation
+      setTimeout(() => rippleEl.remove(), 600);
+
+      onMouseDown?.(e);
+    }, [ripple, onMouseDown]);
+
+    const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-300 focus-visible-ring disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden active:scale-[0.97]';
 
     const variantStyles = {
-      primary: 'btn-primary',
-      secondary: 'btn-secondary',
-      ghost: 'btn-ghost',
-      outline: 'inline-flex items-center justify-center gap-2 px-6 py-3 text-fluid-sm font-medium text-barber-300 border border-white/10 rounded-xl hover:border-accent-400/50 hover:text-accent-400 hover:bg-white/5 transition-all duration-300',
+      primary: 'bg-accent-400 text-barber-950 hover:bg-accent-300 hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] active:bg-accent-500',
+      secondary: 'bg-barber-800 text-white border border-white/10 hover:bg-barber-700 hover:border-white/20',
+      ghost: 'text-barber-300 hover:text-white hover:bg-white/5',
+      outline: 'text-barber-300 border border-white/10 hover:border-accent-400/50 hover:text-accent-400 hover:bg-white/5',
+      gradient: `
+        bg-gradient-to-r from-accent-400 via-accent-500 to-accent-600
+        bg-[length:200%_200%]
+        text-barber-950
+        animate-gradient-shift
+        hover:shadow-[0_0_30px_rgba(245,158,11,0.5)]
+        hover:shadow-accent-400/30
+        active:scale-[0.97]
+      `,
+      glass: `
+        glassmorphism
+        text-white
+        border border-white/10
+        hover:border-accent-400/50
+        hover:bg-white/5
+        hover:shadow-[0_0_20px_rgba(245,158,11,0.2)]
+        active:scale-[0.97]
+      `,
     };
 
     const sizeStyles = {
@@ -47,9 +96,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <button
-        ref={ref}
+        ref={(el) => {
+          rippleRef.current = el;
+          if (ref) {
+            if (typeof ref === 'function') ref(el);
+            else ref.current = el;
+          }
+        }}
         className={clsx(baseStyles, variantStyles[variant], sizeStyles[size], widthStyles, className)}
         disabled={disabled || loading}
+        onMouseDown={handleMouseDown}
         {...props}
       >
         {loading ? (
