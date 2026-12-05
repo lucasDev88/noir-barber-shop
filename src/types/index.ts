@@ -3,71 +3,36 @@ export interface Service {
   name: string;
   description: string;
   price: number;
-  duration: number; // em minutos
+  durationMinutes: number;
   icon: string;
-  image?: string;
-  popular?: boolean;
-  features?: string[];
+  imageUrl?: string;
+  popular: boolean;
 }
 
-export interface PricingTier {
+export interface Professional {
   id: string;
   name: string;
-  price: number;
-  description: string;
-  services: string[];
-  popular?: boolean;
-  cta: string;
-}
-
-export interface GalleryItem {
-  id: string;
-  image: string;
-  alt: string;
-  category: string;
-  width?: number;
-  height?: number;
-}
-
-export interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
-  image: string;
+  photoUrl: string;
   bio: string;
-  instagram?: string;
+  role: string;
   specialties: string[];
 }
 
-export interface ContactInfo {
-  whatsapp: string;
-  phone: string;
-  email: string;
-  address: {
-    street: string;
-    neighborhood: string;
-    city: string;
-    state: string;
-    zip: string;
-  };
-  hours: {
-    weekdays: string;
-    saturday: string;
-    sunday: string;
-  };
-  social: {
-    instagram: string;
-    facebook?: string;
-    tiktok?: string;
-  };
-}
-
-export interface NavItem {
-  label: string;
-  href: string;
-}
-
-export interface ScrollSection {
+export interface Appointment {
   id: string;
-  label: string;
+  service: Service;
+  professional: Professional;
+  date: string; // ISO string
+  time: string; // HH:mm
+  status: 'SCHEDULED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+}
+
+export interface BookingState {
+  currentStep: number; // 1-6
+  selectedService: Service | null;
+  selectedProfessional: Professional | null;
+  selectedDate: string | null; // ISO date
+  selectedTime: string | null; // HH:mm
+  appointment: Appointment | null;
+  isReviewing: boolean;
 }
