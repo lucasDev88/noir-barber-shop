@@ -27,7 +27,7 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
       include: { specialties: true, services: { include: { service: true } }, availabilities: true },
       orderBy: { createdAt: 'desc' },
     });
-    return professionals.map(this.toDomain);
+    return professionals.map(p => this.toDomain(p));
   }
 
   async findWithServices(): Promise<Professional[]> {
@@ -35,7 +35,7 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
       include: { specialties: true, services: { include: { service: true } } },
       orderBy: { createdAt: 'desc' },
     });
-    return professionals.map(this.toDomain);
+    return professionals.map(p => this.toDomain(p));
   }
 
   async findWithAvailabilities(): Promise<Professional[]> {
@@ -43,7 +43,7 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
       include: { availabilities: true },
       orderBy: { createdAt: 'desc' },
     });
-    return professionals.map(this.toDomain);
+    return professionals.map(p => this.toDomain(p));
   }
 
   async save(professional: Professional): Promise<Professional> {

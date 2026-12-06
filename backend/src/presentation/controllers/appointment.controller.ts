@@ -4,9 +4,9 @@ import { AppointmentStatus } from '@domain/entities/appointment.entity';
 import { z } from 'zod';
 
 const createAppointmentSchema = z.object({
-  clientId: z.string().uuid(),
-  professionalId: z.string().uuid(),
-  serviceId: z.string().uuid(),
+  clientId: z.string().min(1),
+  professionalId: z.string().min(1),
+  serviceId: z.string().min(1),
   date: z.string().datetime(),
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
   notes: z.string().optional(),
@@ -17,6 +17,9 @@ const updateAppointmentSchema = z.object({
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/).optional(),
   status: z.nativeEnum(AppointmentStatus).optional(),
   notes: z.string().optional(),
+  clientId: z.string().min(1).optional(),
+  professionalId: z.string().min(1).optional(),
+  serviceId: z.string().min(1).optional(),
 });
 
 type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
