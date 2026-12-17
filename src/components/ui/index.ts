@@ -1,5 +1,3 @@
-export * from './Button';
-export * from './Card';
-export * from './Badge';
-export * from './Input';
 export * from './Icons';
+export * from './primitives';
+export * from './motion';

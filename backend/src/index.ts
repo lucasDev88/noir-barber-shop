@@ -50,10 +50,10 @@ app.get('/health', (_req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 
-// Protected routes (require authentication)
-app.use('/api/services', authenticate, serviceRoutes);
-app.use('/api/professionals', authenticate, professionalRoutes);
-app.use('/api/appointments', authenticate, appointmentRoutes);
+// Public routes (no authentication required)
+app.use('/api/services', serviceRoutes);
+app.use('/api/professionals', professionalRoutes);
+app.use('/api/appointments', appointmentRoutes);
 
 // 404 handler
 app.use(notFoundHandler);
