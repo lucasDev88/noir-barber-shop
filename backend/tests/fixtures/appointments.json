@@ -1,0 +1,80 @@
+{
+  "scheduled": {
+    "id": "770e8400-e29b-41d4-a716-446655440000",
+    "clientId": "550e8400-e29b-41d4-a716-446655440002",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440000",
+    "date": "2024-12-16",
+    "startTime": "10:00",
+    "endTime": "10:30",
+    "status": "SCHEDULED",
+    "notes": "Corte normal, sem restrições",
+    "createdAt": "2024-12-01T10:00:00.000Z",
+    "updatedAt": "2024-12-01T10:00:00.000Z"
+  },
+  "confirmed": {
+    "id": "770e8400-e29b-41d4-a716-446655440001",
+    "clientId": "550e8400-e29b-41d4-a716-446655440002",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440001",
+    "date": "2024-12-16",
+    "startTime": "14:00",
+    "endTime": "14:20",
+    "status": "CONFIRMED",
+    "notes": "Barba completa",
+    "createdAt": "2024-12-01T10:00:00.000Z",
+    "updatedAt": "2024-12-10T10:00:00.000Z"
+  },
+  "completed": {
+    "id": "770e8400-e29b-41d4-a716-446655440002",
+    "clientId": "550e8400-e29b-41d4-a716-446655440002",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440002",
+    "date": "2024-12-10",
+    "startTime": "10:00",
+    "endTime": "10:45",
+    "status": "COMPLETED",
+    "notes": "Combo corte + barba",
+    "createdAt": "2024-12-01T10:00:00.000Z",
+    "updatedAt": "2024-12-10T10:45:00.000Z"
+  },
+  "cancelled": {
+    "id": "770e8400-e29b-41d4-a716-446655440003",
+    "clientId": "550e8400-e29b-41d4-a716-446655440003",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440000",
+    "date": "2024-12-15",
+    "startTime": "11:00",
+    "endTime": "11:30",
+    "status": "CANCELLED",
+    "notes": "Cliente cancelou",
+    "createdAt": "2024-12-01T10:00:00.000Z",
+    "updatedAt": "2024-12-14T10:00:00.000Z"
+  },
+  "no_show": {
+    "id": "770e8400-e29b-41d4-a716-446655440004",
+    "clientId": "550e8400-e29b-41d4-a716-446655440002",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440001",
+    "date": "2024-12-09",
+    "startTime": "16:00",
+    "endTime": "16:20",
+    "status": "NO_SHOW",
+    "notes": "Cliente não compareceu",
+    "createdAt": "2024-12-01T10:00:00.000Z",
+    "updatedAt": "2024-12-09T16:30:00.000Z"
+  },
+  "future_scheduled": {
+    "id": "770e8400-e29b-41d4-a716-446655440005",
+    "clientId": "550e8400-e29b-41d4-a716-446655440003",
+    "professionalId": "880e8400-e29b-41d4-a716-446655440000",
+    "serviceId": "660e8400-e29b-41d4-a716-446655440003",
+    "date": "2024-12-20",
+    "startTime": "09:00",
+    "endTime": "09:10",
+    "status": "SCHEDULED",
+    "notes": "Apenas bigode",
+    "createdAt": "2024-12-15T10:00:00.000Z",
+    "updatedAt": "2024-12-15T10:00:00.000Z"
+  }
+}

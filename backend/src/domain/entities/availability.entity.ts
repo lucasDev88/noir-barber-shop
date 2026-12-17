@@ -38,7 +38,7 @@ export class Availability {
     return time >= this.props.startTime && time < this.props.endTime;
   }
 
-  generateSlots(slotDurationMinutes: number = 30): string[] {
+  generateSlots(slotDurationMinutes = 30): string[] {
     const slots: string[] = [];
     const [startHour, startMin] = this.props.startTime.split(':').map(Number);
     const [endHour, endMin] = this.props.endTime.split(':').map(Number);

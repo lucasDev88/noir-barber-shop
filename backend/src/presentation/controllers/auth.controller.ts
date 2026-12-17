@@ -1,5 +1,7 @@
-import { Request, Response, NextFunction } from 'express';
-import { AuthUseCases, RegisterDTO, LoginDTO, UserRole } from '@application/use-cases/auth.use-cases';
+import type { Request, Response, NextFunction } from 'express';
+import type { AuthUseCases } from '@application/use-cases/auth.use-cases';
+import type { UserProps } from '@domain/entities/user.entity';
+import { UserRole } from '@domain/entities/user.entity';
 import { z } from 'zod';
 
 const registerSchema = z.object({
@@ -7,7 +9,7 @@ const registerSchema = z.object({
   password: z.string().min(8).max(100),
   name: z.string().min(1).max(100),
   phone: z.string().optional(),
-  role: z.enum(['CLIENT', 'PROFESSIONAL', 'ADMIN']).optional().transform((v) => v as UserRole | undefined),
+  role: z.nativeEnum(UserRole).optional(),
 });
 
 const loginSchema = z.object({
@@ -24,17 +26,22 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(8).max(100),
 });
 
-type RegisterInput = z.infer<typeof registerSchema>;
-type LoginInput = z.infer<typeof loginSchema>;
-type RefreshInput = z.infer<typeof refreshSchema>;
-type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    toPublic(): Omit<UserProps, 'passwordHash'>;
+  };
+}
 
 export class AuthController {
   constructor(private readonly authUseCases: AuthUseCases) {}
 
   async register(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = registerSchema.parse(req.body) as RegisterInput;
+      const data = registerSchema.parse(req.body);
       const result = await this.authUseCases.register(data);
       res.status(201).json({
         user: result.user.toPublic(),
@@ -47,7 +54,7 @@ export class AuthController {
 
   async login(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = loginSchema.parse(req.body) as LoginInput;
+      const data = loginSchema.parse(req.body);
       const result = await this.authUseCases.login(data);
       res.json({
         user: result.user.toPublic(),
@@ -60,7 +67,7 @@ export class AuthController {
 
   async refresh(req: Request, res: Response, next: NextFunction) {
     try {
-      const { refreshToken } = refreshSchema.parse(req.body) as RefreshInput;
+      const { refreshToken } = refreshSchema.parse(req.body);
       const tokens = await this.authUseCases.refreshToken(refreshToken);
       res.json(tokens);
     } catch (error) {
@@ -68,9 +75,9 @@ export class AuthController {
     }
   }
 
-  async me(req: Request, res: Response, next: NextFunction) {
+  me(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const user = (req as any).user;
+      const user = req.user;
       if (!user) {
         return res.status(401).json({ error: 'Not authenticated' });
       }
@@ -80,13 +87,13 @@ export class AuthController {
     }
   }
 
-  async changePassword(req: Request, res: Response, next: NextFunction) {
+  async changePassword(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const user = (req as any).user;
+      const user = req.user;
       if (!user) {
         return res.status(401).json({ error: 'Not authenticated' });
       }
-      const data = changePasswordSchema.parse(req.body) as ChangePasswordInput;
+      const data = changePasswordSchema.parse(req.body);
       await this.authUseCases.changePassword(user.id, data.currentPassword, data.newPassword);
       res.status(204).send();
     } catch (error) {
