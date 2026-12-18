@@ -199,11 +199,21 @@ export class PaymentController {
     }
   }
 
+  // Allowlist of supported payment providers for webhook
+  private readonly ALLOWED_WEBHOOK_PROVIDERS = ['stripe', 'mercado_pago'] as const;
+
   async webhook(req: Request, res: Response, next: NextFunction) {
     try {
       // Webhook endpoint - typically called by payment provider
       // Verify webhook signature before processing
-      const provider = req.headers['x-payment-provider'] as string || 'stripe';
+      const providerHeader = req.headers['x-payment-provider'] as string;
+      const provider = (providerHeader || 'stripe').toLowerCase();
+
+      // Validate provider against allowlist
+      if (!this.ALLOWED_WEBHOOK_PROVIDERS.includes(provider as typeof this.ALLOWED_WEBHOOK_PROVIDERS[number])) {
+        return res.status(400).json({ error: `Unsupported payment provider: ${provider}` });
+      }
+
       const signature = req.headers['stripe-signature'] as string || req.headers['x-mercado-pago-signature'] as string;
 
       // Verify signature based on provider
@@ -241,9 +251,8 @@ export class PaymentController {
         providerId = data.id as string;
         success = data.status === 'approved';
       } else {
-        // Generic fallback - expect direct payload
-        const body = req.body as { paymentId: string; providerId: string; success: boolean };
-        ({ paymentId, providerId, success } = body);
+        // This should never be reached due to allowlist check above
+        return res.status(400).json({ error: 'Invalid provider configuration' });
       }
 
       if (!paymentId || !providerId || typeof success !== 'boolean') {

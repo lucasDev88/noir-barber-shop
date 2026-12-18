@@ -2,8 +2,14 @@ import type { Request, Response, NextFunction } from 'express';
 import type { ProfessionalUseCases } from '@application/use-cases/professional.use-cases';
 import { z } from 'zod';
 
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    role: string;
+  };
+}
+
 const createProfessionalSchema = z.object({
-  userId: z.string().uuid(),
   bio: z.string().min(1).max(1000),
   role: z.string().min(1).max(100),
   specialties: z.array(z.string()).optional(),
@@ -31,10 +37,18 @@ const availabilitySchema = z.object({
 export class ProfessionalController {
   constructor(private readonly professionalUseCases: ProfessionalUseCases) {}
 
-  async create(req: Request, res: Response, next: NextFunction) {
+  async create(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+
       const data = createProfessionalSchema.parse(req.body);
-      const professional = await this.professionalUseCases.create(data);
+      const professional = await this.professionalUseCases.create({
+        ...data,
+        userId: user.id, // Force ownership - authenticated user can only create professional for themselves
+      });
       res.status(201).json(professional.toPersistence());
     } catch (error) {
       next(error);
@@ -117,9 +131,25 @@ export class ProfessionalController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction) {
+  async delete(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+
       const { id } = req.params;
+      const professional = await this.professionalUseCases.findById(id);
+      if (!professional) {
+        return res.status(404).json({ error: 'Professional not found' });
+      }
+
+      // Ownership check: professionals can only delete their own profile, admins can delete any
+      const isAdmin = user.role === 'ADMIN';
+      if (!isAdmin && professional.userId !== user.id) {
+        return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+
       await this.professionalUseCases.delete(id);
       res.status(204).send();
     } catch (error) {

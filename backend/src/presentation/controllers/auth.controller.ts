@@ -4,9 +4,12 @@ import type { UserProps } from '@domain/entities/user.entity';
 import { UserRole } from '@domain/entities/user.entity';
 import { z } from 'zod';
 
+// Password complexity: min 12 chars, uppercase, lowercase, number, special char
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^])[A-Za-z\d@$!%*?&#^]{12,}$/;
+
 const registerSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8).max(100),
+  password: z.string().min(12).max(100).regex(passwordRegex, 'Password must be at least 12 characters with uppercase, lowercase, number, and special character'),
   name: z.string().min(1).max(100),
   phone: z.string().optional(),
   role: z.nativeEnum(UserRole).optional(),
@@ -23,7 +26,7 @@ const refreshSchema = z.object({
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(8).max(100),
+  newPassword: z.string().min(12).max(100).regex(passwordRegex, 'Password must be at least 12 characters with uppercase, lowercase, number, and special character'),
 });
 
 interface AuthenticatedRequest extends Request {
