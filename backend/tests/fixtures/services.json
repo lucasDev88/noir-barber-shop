@@ -1,0 +1,74 @@
+{
+  "haircut": {
+    "id": "660e8400-e29b-41d4-a716-446655440000",
+    "name": "Corte de Cabelo",
+    "description": "Corte clássico ou moderno com finalização",
+    "price": 50.00,
+    "durationMinutes": 30,
+    "isActive": true,
+    "isPopular": true,
+    "imageUrl": "https://example.com/haircut.jpg",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "beard": {
+    "id": "660e8400-e29b-41d4-a716-446655440001",
+    "name": "Barba",
+    "description": "Aparar e modelar barba com toalha quente",
+    "price": 35.00,
+    "durationMinutes": 20,
+    "isActive": true,
+    "isPopular": true,
+    "imageUrl": "https://example.com/beard.jpg",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "combo": {
+    "id": "660e8400-e29b-41d4-a716-446655440002",
+    "name": "Combo Corte + Barba",
+    "description": "Corte de cabelo completo + barba com desconto",
+    "price": 75.00,
+    "durationMinutes": 45,
+    "isActive": true,
+    "isPopular": false,
+    "imageUrl": "https://example.com/combo.jpg",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "mustache": {
+    "id": "660e8400-e29b-41d4-a716-446655440003",
+    "name": "Bigode",
+    "description": "Aparar e modelar bigode",
+    "price": 15.00,
+    "durationMinutes": 10,
+    "isActive": true,
+    "isPopular": false,
+    "imageUrl": null,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "eyebrow": {
+    "id": "660e8400-e29b-41d4-a716-446655440004",
+    "name": "Sobrancelha",
+    "description": "Design de sobrancelha com pinça ou linha",
+    "price": 20.00,
+    "durationMinutes": 15,
+    "isActive": true,
+    "isPopular": false,
+    "imageUrl": null,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "inactive_service": {
+    "id": "660e8400-e29b-41d4-a716-446655440005",
+    "name": "Serviço Antigo",
+    "description": "Serviço desativado para testes",
+    "price": 100.00,
+    "durationMinutes": 60,
+    "isActive": false,
+    "isPopular": false,
+    "imageUrl": null,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  }
+}

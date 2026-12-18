@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { Payment, PaymentStatus } from '@domain/entities/payment.entity';
-import { PaymentRepository, PAYMENT_REPOSITORY } from '@domain/repositories/payment.repository';
+import { PaymentRepository } from '@domain/repositories/payment.repository';
 import { prisma } from '@infrastructure/database/prisma.client';
 
 @injectable()
@@ -20,7 +20,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
       where: { userId },
       orderBy: { createdAt: 'desc' },
     });
-    return payments.map(this.toDomain);
+    return payments.map(p => this.toDomain(p));
   }
 
   async findByStatus(status: PaymentStatus): Promise<Payment[]> {
@@ -28,7 +28,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
       where: { status },
       orderBy: { createdAt: 'desc' },
     });
-    return payments.map(this.toDomain);
+    return payments.map(p => this.toDomain(p));
   }
 
   async save(payment: Payment): Promise<Payment> {
@@ -45,18 +45,25 @@ export class PrismaPaymentRepository implements PaymentRepository {
     await prisma.payment.delete({ where: { id } });
   }
 
-  private toDomain(data: any): Payment {
+  private toDomain(data: {
+    id: string;
+    appointmentId: string;
+    userId: string;
+    amount: number;
+    status: string;
+    provider: string;
+    providerId: string | null;
+    paidAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }): Payment {
+    // Prisma returns enum fields as strings; values match domain enum exactly
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
+    const status = data.status as PaymentStatus;
+    const { status: _status, ...rest } = data;
     return Payment.fromPersistence({
-      id: data.id,
-      appointmentId: data.appointmentId,
-      userId: data.userId,
-      amount: data.amount,
-      status: data.status as PaymentStatus,
-      provider: data.provider,
-      providerId: data.providerId,
-      paidAt: data.paidAt,
-      createdAt: data.createdAt,
-      updatedAt: data.updatedAt,
+      ...rest,
+      status,
     });
   }
 }

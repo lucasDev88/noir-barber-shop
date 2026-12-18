@@ -1,7 +1,7 @@
 import { injectable } from 'inversify';
 import { Professional } from '@domain/entities/professional.entity';
 import { Availability } from '@domain/entities/availability.entity';
-import { ProfessionalRepository, PROFESSIONAL_REPOSITORY } from '@domain/repositories/professional.repository';
+import { ProfessionalRepository } from '@domain/repositories/professional.repository';
 import { prisma } from '@infrastructure/database/prisma.client';
 
 @injectable()
@@ -48,7 +48,7 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
 
   async save(professional: Professional): Promise<Professional> {
     const data = professional.toPersistence();
-    const { availabilities, ...professionalData } = data;
+    const { availabilities: _availabilities, ...professionalData } = data;
     const saved = await prisma.professional.upsert({
       where: { id: data.id },
       create: {
@@ -77,7 +77,7 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
       where: { professionalId, isActive: true },
       orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
     });
-    return availabilities.map(this.toAvailabilityDomain);
+    return availabilities.map(a => this.toAvailabilityDomain(a));
   }
 
   async delete(id: string): Promise<void> {
@@ -88,19 +88,41 @@ export class PrismaProfessionalRepository implements ProfessionalRepository {
     await prisma.availability.delete({ where: { id } });
   }
 
-  private toDomain(data: any): Professional {
+  private toDomain(data: {
+    id: string;
+    userId: string;
+    bio: string;
+    role: string;
+    availabilities?: {
+      id: string;
+      professionalId: string;
+      dayOfWeek: number;
+      startTime: string;
+      endTime: string;
+      isActive: boolean;
+    }[];
+    createdAt: Date;
+    updatedAt: Date;
+  }): Professional {
     return Professional.fromPersistence({
       id: data.id,
       userId: data.userId,
       bio: data.bio,
       role: data.role,
-      availabilities: data.availabilities?.map((a: any) => this.toAvailabilityDomain(a)),
+      availabilities: data.availabilities?.map(a => this.toAvailabilityDomain(a)),
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
     });
   }
 
-  private toAvailabilityDomain(data: any): Availability {
+  private toAvailabilityDomain(data: {
+    id: string;
+    professionalId: string;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    isActive: boolean;
+  }): Availability {
     return Availability.fromPersistence({
       id: data.id,
       professionalId: data.professionalId,

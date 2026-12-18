@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { Service } from '@domain/entities/service.entity';
-import { ServiceRepository, SERVICE_REPOSITORY } from '@domain/repositories/service.repository';
+import { ServiceRepository } from '@domain/repositories/service.repository';
 import { prisma } from '@infrastructure/database/prisma.client';
 
 @injectable()
@@ -15,7 +15,7 @@ export class PrismaServiceRepository implements ServiceRepository {
       where: includeInactive ? {} : { isActive: true },
       orderBy: { name: 'asc' },
     });
-    return services.map(this.toDomain);
+    return services.map(s => this.toDomain(s));
   }
 
   async findPopular(): Promise<Service[]> {
@@ -23,14 +23,14 @@ export class PrismaServiceRepository implements ServiceRepository {
       where: { popular: true, isActive: true },
       orderBy: { name: 'asc' },
     });
-    return services.map(this.toDomain);
+    return services.map(s => this.toDomain(s));
   }
 
   async findByIds(ids: string[]): Promise<Service[]> {
     const services = await prisma.service.findMany({
       where: { id: { in: ids } },
     });
-    return services.map(this.toDomain);
+    return services.map(s => this.toDomain(s));
   }
 
   async save(service: Service): Promise<Service> {
@@ -47,7 +47,19 @@ export class PrismaServiceRepository implements ServiceRepository {
     await prisma.service.delete({ where: { id } });
   }
 
-  private toDomain(data: any): Service {
+  private toDomain(data: {
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    durationMinutes: number;
+    icon: string;
+    imageUrl: string | null;
+    popular: boolean;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): Service {
     return Service.fromPersistence({
       id: data.id,
       name: data.name,

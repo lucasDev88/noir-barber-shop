@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
-import { AppointmentUseCases } from '@application/use-cases/appointment.use-cases';
+import type { Request, Response, NextFunction } from 'express';
+import type { AppointmentUseCases, AppointmentFilters } from '@application/use-cases/appointment.use-cases';
 import { AppointmentStatus } from '@domain/entities/appointment.entity';
 import { z } from 'zod';
 
@@ -22,15 +22,12 @@ const updateAppointmentSchema = z.object({
   serviceId: z.string().min(1).optional(),
 });
 
-type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
-type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
-
 export class AppointmentController {
   constructor(private readonly appointmentUseCases: AppointmentUseCases) {}
 
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = createAppointmentSchema.parse(req.body) as CreateAppointmentInput;
+      const data = createAppointmentSchema.parse(req.body);
       const appointment = await this.appointmentUseCases.create({
         ...data,
         date: new Date(data.date),
@@ -43,13 +40,43 @@ export class AppointmentController {
 
   async findAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const filters: any = {};
-      if (req.query.clientId) filters.clientId = req.query.clientId as string;
-      if (req.query.professionalId) filters.professionalId = req.query.professionalId as string;
-      if (req.query.serviceId) filters.serviceId = req.query.serviceId as string;
-      if (req.query.status) filters.status = req.query.status as any;
-      if (req.query.dateFrom) filters.dateFrom = new Date(req.query.dateFrom as string);
-      if (req.query.dateTo) filters.dateTo = new Date(req.query.dateTo as string);
+      const filters: AppointmentFilters = {};
+      const getQueryParam = (key: string): string | undefined => {
+        const value = req.query[key];
+        if (Array.isArray(value)) return value[0] as string;
+        return value as string | undefined;
+      };
+
+      const clientId = getQueryParam('clientId');
+      if (clientId) {
+        filters.clientId = clientId;
+      }
+
+      const professionalId = getQueryParam('professionalId');
+      if (professionalId) {
+        filters.professionalId = professionalId;
+      }
+
+      const serviceId = getQueryParam('serviceId');
+      if (serviceId) {
+        filters.serviceId = serviceId;
+      }
+
+      const status = getQueryParam('status');
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
+      if (status && Object.values(AppointmentStatus).includes(status as AppointmentStatus)) {
+        filters.status = status as AppointmentStatus; // eslint-disable-line @typescript-eslint/no-unsafe-enum-assignment
+      }
+
+      const dateFrom = getQueryParam('dateFrom');
+      if (dateFrom) {
+        filters.dateFrom = new Date(dateFrom);
+      }
+
+      const dateTo = getQueryParam('dateTo');
+      if (dateTo) {
+        filters.dateTo = new Date(dateTo);
+      }
 
       const appointments = await this.appointmentUseCases.findAll(filters);
       res.json(appointments.map(a => a.toPersistence()));
@@ -94,7 +121,7 @@ export class AppointmentController {
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const data = updateAppointmentSchema.parse(req.body) as UpdateAppointmentInput;
+      const data = updateAppointmentSchema.parse(req.body);
       const appointment = await this.appointmentUseCases.update(id, {
         ...data,
         date: data.date ? new Date(data.date) : undefined,

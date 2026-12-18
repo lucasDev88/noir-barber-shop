@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
-import { ProfessionalUseCases } from '@application/use-cases/professional.use-cases';
+import type { Request, Response, NextFunction } from 'express';
+import type { ProfessionalUseCases } from '@application/use-cases/professional.use-cases';
 import { z } from 'zod';
 
 const createProfessionalSchema = z.object({
@@ -28,16 +28,12 @@ const availabilitySchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-type CreateProfessionalInput = z.infer<typeof createProfessionalSchema>;
-type UpdateProfessionalInput = z.infer<typeof updateProfessionalSchema>;
-type AvailabilityInput = z.infer<typeof availabilitySchema>;
-
 export class ProfessionalController {
   constructor(private readonly professionalUseCases: ProfessionalUseCases) {}
 
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = createProfessionalSchema.parse(req.body) as CreateProfessionalInput;
+      const data = createProfessionalSchema.parse(req.body);
       const professional = await this.professionalUseCases.create(data);
       res.status(201).json(professional.toPersistence());
     } catch (error) {
@@ -92,7 +88,7 @@ export class ProfessionalController {
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const data = updateProfessionalSchema.parse(req.body) as UpdateProfessionalInput;
+      const data = updateProfessionalSchema.parse(req.body);
       const professional = await this.professionalUseCases.update(id, data);
       res.json(professional.toPersistence());
     } catch (error) {
@@ -103,7 +99,7 @@ export class ProfessionalController {
   async addAvailability(req: Request, res: Response, next: NextFunction) {
     try {
       const { professionalId } = req.params;
-      const data = availabilitySchema.parse(req.body) as AvailabilityInput;
+      const data = availabilitySchema.parse(req.body);
       const availability = await this.professionalUseCases.addAvailability(professionalId, data);
       res.status(201).json(availability.toPersistence());
     } catch (error) {

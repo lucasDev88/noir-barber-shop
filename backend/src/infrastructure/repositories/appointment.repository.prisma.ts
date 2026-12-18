@@ -1,6 +1,6 @@
 import { injectable } from 'inversify';
 import { Appointment, AppointmentStatus } from '@domain/entities/appointment.entity';
-import { AppointmentRepository, AppointmentFilters, APPOINTMENT_REPOSITORY } from '@domain/repositories/appointment.repository';
+import { AppointmentRepository, AppointmentFilters } from '@domain/repositories/appointment.repository';
 import { prisma } from '@infrastructure/database/prisma.client';
 
 @injectable()
@@ -20,7 +20,7 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       include: { client: true, professional: { include: { user: true } }, service: true },
       orderBy: { date: 'desc' },
     });
-    return appointments.map(this.toDomain);
+    return appointments.map(a => this.toDomain(a));
   }
 
   async findByClientId(clientId: string): Promise<Appointment[]> {
@@ -29,7 +29,7 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       include: { client: true, professional: { include: { user: true } }, service: true },
       orderBy: { date: 'desc' },
     });
-    return appointments.map(this.toDomain);
+    return appointments.map(a => this.toDomain(a));
   }
 
   async findByProfessionalId(professionalId: string): Promise<Appointment[]> {
@@ -38,7 +38,7 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       include: { client: true, professional: { include: { user: true } }, service: true },
       orderBy: { date: 'asc' },
     });
-    return appointments.map(this.toDomain);
+    return appointments.map(a => this.toDomain(a));
   }
 
   async findByDateRange(dateFrom: Date, dateTo: Date): Promise<Appointment[]> {
@@ -49,7 +49,7 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       include: { client: true, professional: { include: { user: true } }, service: true },
       orderBy: { date: 'asc' },
     });
-    return appointments.map(this.toDomain);
+    return appointments.map(a => this.toDomain(a));
   }
 
   async findByProfessionalAndDate(professionalId: string, date: Date): Promise<Appointment[]> {
@@ -62,12 +62,12 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
       where: {
         professionalId,
         date: { gte: startOfDay, lte: endOfDay },
-        status: { notIn: [AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW] },
+        status: { notIn: ['CANCELLED', 'NO_SHOW'] },
       },
       include: { service: true },
       orderBy: { time: 'asc' },
     });
-    return appointments.map(this.toDomain);
+    return appointments.map(a => this.toDomain(a));
   }
 
   async save(appointment: Appointment): Promise<Appointment> {
@@ -84,10 +84,10 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
     await prisma.appointment.delete({ where: { id } });
   }
 
-  private buildWhere(filters?: AppointmentFilters): any {
+  private buildWhere(filters?: AppointmentFilters): Record<string, unknown> {
     if (!filters) return {};
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
     if (filters.clientId) where.clientId = filters.clientId;
     if (filters.professionalId) where.professionalId = filters.professionalId;
@@ -96,25 +96,32 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
 
     if (filters.dateFrom || filters.dateTo) {
       where.date = {};
-      if (filters.dateFrom) where.date.gte = filters.dateFrom;
-      if (filters.dateTo) where.date.lte = filters.dateTo;
+      if (filters.dateFrom) (where.date as Record<string, unknown>).gte = filters.dateFrom;
+      if (filters.dateTo) (where.date as Record<string, unknown>).lte = filters.dateTo;
     }
 
     return where;
   }
 
-  private toDomain(data: any): Appointment {
+  private toDomain(data: {
+    id: string;
+    clientId: string;
+    professionalId: string;
+    serviceId: string;
+    date: Date;
+    time: string;
+    status: string;
+    notes: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }): Appointment {
+    // Prisma returns enum fields as strings; values match domain enum exactly
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment
+    const status = data.status as AppointmentStatus;
+    const { status: _status, ...rest } = data;
     return Appointment.fromPersistence({
-      id: data.id,
-      clientId: data.clientId,
-      professionalId: data.professionalId,
-      serviceId: data.serviceId,
-      date: data.date,
-      time: data.time,
-      status: data.status as AppointmentStatus,
-      notes: data.notes,
-      createdAt: data.createdAt,
-      updatedAt: data.updatedAt,
+      ...rest,
+      status,
     });
   }
 }

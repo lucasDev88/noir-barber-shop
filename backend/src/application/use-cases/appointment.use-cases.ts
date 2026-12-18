@@ -1,9 +1,10 @@
 import { inject, injectable } from 'inversify';
 import { Appointment, AppointmentStatus } from '@domain/entities/appointment.entity';
-import { Availability } from '@domain/entities/availability.entity';
 import { APPOINTMENT_REPOSITORY, AppointmentRepository, AppointmentFilters } from '@domain/repositories/appointment.repository';
 import { PROFESSIONAL_REPOSITORY, ProfessionalRepository } from '@domain/repositories/professional.repository';
 import { SERVICE_REPOSITORY, ServiceRepository } from '@domain/repositories/service.repository';
+
+export type { AppointmentFilters };
 
 export interface CreateAppointmentDTO {
   clientId: string;
@@ -58,7 +59,7 @@ export class AppointmentUseCases {
     const availabilities = await this.professionalRepository.findAvailabilitiesByProfessional(dto.professionalId);
     const dayOfWeek = dto.date.getDay();
     const dayAvailability = availabilities.find(a => a.dayOfWeek === dayOfWeek && a.isActive);
-    if (!dayAvailability || !dayAvailability.isTimeInRange(dto.time)) {
+    if (!dayAvailability?.isTimeInRange(dto.time)) {
       throw new Error('Professional not available at this time');
     }
 
@@ -140,7 +141,12 @@ export class AppointmentUseCases {
 
     const allSlots = dayAvailability.generateSlots();
     const existingAppointments = await this.appointmentRepository.findByProfessionalAndDate(professionalId, date);
-    const bookedTimes = new Set(existingAppointments.map(a => a.time));
+    // Filter out cancelled and no-show appointments - they don't block slots
+    const bookedTimes = new Set(
+      existingAppointments
+        .filter(a => ![AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW].includes(a.status))
+        .map(a => a.time)
+    );
 
     return allSlots.map(time => ({
       time,

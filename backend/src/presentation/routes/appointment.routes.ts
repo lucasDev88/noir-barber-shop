@@ -5,11 +5,10 @@ import { APPOINTMENT_REPOSITORY } from '@domain/repositories';
 import { PROFESSIONAL_REPOSITORY } from '@domain/repositories';
 import { SERVICE_REPOSITORY } from '@domain/repositories';
 import { AppointmentUseCases } from '@application/use-cases/appointment.use-cases';
-import { AppointmentRepository } from '@domain/repositories/appointment.repository';
-import { ProfessionalRepository } from '@domain/repositories/professional.repository';
-import { ServiceRepository } from '@domain/repositories/service.repository';
-import { authenticate } from '../middleware/auth.middleware';
-import { authorize } from '../middleware/authorize.middleware';
+import type { AppointmentRepository } from '@domain/repositories/appointment.repository';
+import type { ProfessionalRepository } from '@domain/repositories/professional.repository';
+import type { ServiceRepository } from '@domain/repositories/service.repository';
+import { asyncHandler } from '../middleware/async.handler';
 
 const router = Router();
 
@@ -20,16 +19,14 @@ const serviceRepository = container.get<ServiceRepository>(SERVICE_REPOSITORY);
 const appointmentUseCases = new AppointmentUseCases(appointmentRepository, professionalRepository, serviceRepository);
 const appointmentController = new AppointmentController(appointmentUseCases);
 
-// Public routes
-router.get('/professional/:professionalId/slots', appointmentController.getAvailableSlots.bind(appointmentController));
-
-// Protected routes (authenticated users)
-router.get('/', authenticate, appointmentController.findAll.bind(appointmentController));
-router.get('/:id', authenticate, appointmentController.findById.bind(appointmentController));
-router.get('/client/:clientId', authenticate, appointmentController.findByClient.bind(appointmentController));
-router.get('/professional/:professionalId', authenticate, appointmentController.findByProfessional.bind(appointmentController));
-router.post('/', authenticate, authorize(['CLIENT', 'ADMIN']), appointmentController.create.bind(appointmentController));
-router.put('/:id', authenticate, authorize(['CLIENT', 'PROFESSIONAL', 'ADMIN']), appointmentController.update.bind(appointmentController));
-router.delete('/:id', authenticate, authorize(['CLIENT', 'PROFESSIONAL', 'ADMIN']), appointmentController.delete.bind(appointmentController));
+// Routes
+router.get('/', asyncHandler(appointmentController.findAll.bind(appointmentController)));
+router.get('/:id', asyncHandler(appointmentController.findById.bind(appointmentController)));
+router.get('/client/:clientId', asyncHandler(appointmentController.findByClient.bind(appointmentController)));
+router.get('/professional/:professionalId', asyncHandler(appointmentController.findByProfessional.bind(appointmentController)));
+router.get('/professional/:professionalId/slots', asyncHandler(appointmentController.getAvailableSlots.bind(appointmentController)));
+router.post('/', asyncHandler(appointmentController.create.bind(appointmentController)));
+router.put('/:id', asyncHandler(appointmentController.update.bind(appointmentController)));
+router.delete('/:id', asyncHandler(appointmentController.delete.bind(appointmentController)));
 
 export default router;

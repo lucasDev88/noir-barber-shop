@@ -63,7 +63,7 @@ export class User {
   }
 
   toPublic(): Omit<UserProps, 'passwordHash'> {
-    const { passwordHash, ...publicProps } = this.props;
+    const { passwordHash: _passwordHash, ...publicProps } = this.props;
     return publicProps;
   }
 }
