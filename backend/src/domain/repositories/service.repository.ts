@@ -1,4 +1,4 @@
-import { Service } from '../entities/service.entity';
+import type { Service } from '../entities/service.entity';
 
 export interface ServiceRepository {
   findById(id: string): Promise<Service | null>;

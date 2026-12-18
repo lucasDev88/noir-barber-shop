@@ -1,11 +1,11 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 
 export class AppError extends Error {
   constructor(
     public readonly message: string,
-    public readonly statusCode: number = 500,
+    public readonly statusCode = 500,
     public readonly code?: string
   ) {
     super(message);
@@ -17,7 +17,7 @@ export const errorHandler = (
   error: Error,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): void => {
   console.error('Error:', error);
 
@@ -66,6 +66,6 @@ export const errorHandler = (
   });
 };
 
-export const notFoundHandler = (req: Request, res: Response): void => {
+export const notFoundHandler = (_req: Request, res: Response): void => {
   res.status(404).json({ error: 'Route not found' });
 };

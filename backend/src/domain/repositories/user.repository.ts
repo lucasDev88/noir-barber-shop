@@ -1,4 +1,4 @@
-import { User, UserRole } from '../entities/user.entity';
+import type { User, UserRole } from '../entities/user.entity';
 
 export interface UserRepository {
   findById(id: string): Promise<User | null>;

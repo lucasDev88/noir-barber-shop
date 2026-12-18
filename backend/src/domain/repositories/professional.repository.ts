@@ -1,5 +1,5 @@
-import { Professional } from '../entities/professional.entity';
-import { Availability } from '../entities/availability.entity';
+import type { Professional } from '../entities/professional.entity';
+import type { Availability } from '../entities/availability.entity';
 
 export interface ProfessionalRepository {
   findById(id: string): Promise<Professional | null>;

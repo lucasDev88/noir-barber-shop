@@ -5,9 +5,10 @@ import { APPOINTMENT_REPOSITORY } from '@domain/repositories';
 import { PROFESSIONAL_REPOSITORY } from '@domain/repositories';
 import { SERVICE_REPOSITORY } from '@domain/repositories';
 import { AppointmentUseCases } from '@application/use-cases/appointment.use-cases';
-import { AppointmentRepository } from '@domain/repositories/appointment.repository';
-import { ProfessionalRepository } from '@domain/repositories/professional.repository';
-import { ServiceRepository } from '@domain/repositories/service.repository';
+import type { AppointmentRepository } from '@domain/repositories/appointment.repository';
+import type { ProfessionalRepository } from '@domain/repositories/professional.repository';
+import type { ServiceRepository } from '@domain/repositories/service.repository';
+import { asyncHandler } from '../middleware/async.handler';
 
 const router = Router();
 
@@ -19,13 +20,13 @@ const appointmentUseCases = new AppointmentUseCases(appointmentRepository, profe
 const appointmentController = new AppointmentController(appointmentUseCases);
 
 // Routes
-router.get('/', appointmentController.findAll.bind(appointmentController));
-router.get('/:id', appointmentController.findById.bind(appointmentController));
-router.get('/client/:clientId', appointmentController.findByClient.bind(appointmentController));
-router.get('/professional/:professionalId', appointmentController.findByProfessional.bind(appointmentController));
-router.get('/professional/:professionalId/slots', appointmentController.getAvailableSlots.bind(appointmentController));
-router.post('/', appointmentController.create.bind(appointmentController));
-router.put('/:id', appointmentController.update.bind(appointmentController));
-router.delete('/:id', appointmentController.delete.bind(appointmentController));
+router.get('/', asyncHandler(appointmentController.findAll.bind(appointmentController)));
+router.get('/:id', asyncHandler(appointmentController.findById.bind(appointmentController)));
+router.get('/client/:clientId', asyncHandler(appointmentController.findByClient.bind(appointmentController)));
+router.get('/professional/:professionalId', asyncHandler(appointmentController.findByProfessional.bind(appointmentController)));
+router.get('/professional/:professionalId/slots', asyncHandler(appointmentController.getAvailableSlots.bind(appointmentController)));
+router.post('/', asyncHandler(appointmentController.create.bind(appointmentController)));
+router.put('/:id', asyncHandler(appointmentController.update.bind(appointmentController)));
+router.delete('/:id', asyncHandler(appointmentController.delete.bind(appointmentController)));
 
 export default router;

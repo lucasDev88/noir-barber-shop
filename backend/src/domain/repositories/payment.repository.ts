@@ -1,5 +1,5 @@
-import { Payment } from '../entities/payment.entity';
-import { PaymentStatus } from '../entities/payment.entity';
+import type { Payment } from '../entities/payment.entity';
+import type { PaymentStatus } from '../entities/payment.entity';
 
 export interface PaymentRepository {
   findById(id: string): Promise<Payment | null>;

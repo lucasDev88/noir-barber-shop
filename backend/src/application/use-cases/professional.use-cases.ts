@@ -10,11 +10,11 @@ export interface CreateProfessionalDTO {
   role: string;
   specialties?: string[];
   serviceIds?: string[];
-  availabilities?: Array<{
+  availabilities?: {
     dayOfWeek: number;
     startTime: string;
     endTime: string;
-  }>;
+  }[];
 }
 
 export interface UpdateProfessionalDTO {

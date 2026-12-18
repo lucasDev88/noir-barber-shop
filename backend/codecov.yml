@@ -1,0 +1,71 @@
+# Codecov configuration for Noir Barber Shop Backend
+# See: https://docs.codecov.com/docs/codecov-yaml
+
+coverage:
+  status:
+    project:
+      default:
+        target: 38%  # Match vitest.config.ts thresholds
+        threshold: 5%
+        flags:
+          - unit
+    patch:
+      default:
+        target: 38%
+        threshold: 5%
+
+    # Per-flag status checks
+    flags:
+      unit:
+        target: 100%  # Unit tests should maintain 100% for entities + use-cases
+        threshold: 1%
+      integration:
+        target: 50%   # Integration tests target (will increase over time)
+        threshold: 10%
+      e2e:
+        target: 50%   # E2E tests target (will increase over time)
+        threshold: 10%
+
+  # Precision for coverage reporting
+  precision: 2
+  round: down
+  range: "30...100"
+
+# Ignore paths from coverage
+ignore:
+  - "tests/"
+  - "node_modules/"
+  - "dist/"
+  - "prisma/"
+  - "scripts/"
+  - "**/*.config.*"
+  - "**/index.ts"
+  - "**/main.ts"
+  - "**/*.d.ts"
+
+# Comment on PRs
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: "default"
+  require_changes: false
+  require_base: true
+  require_head: true
+
+# Flags for different test types
+flags:
+  unit:
+    paths:
+      - "tests/unit"
+    carryforward: true
+  integration:
+    paths:
+      - "tests/integration"
+    carryforward: true
+  e2e:
+    paths:
+      - "tests/e2e"
+    carryforward: true
+
+# GitHub Checks integration
+github_checks:
+  annotations: true

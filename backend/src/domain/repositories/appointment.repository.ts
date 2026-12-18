@@ -1,4 +1,4 @@
-import { Appointment, AppointmentStatus } from '../entities/appointment.entity';
+import type { Appointment, AppointmentStatus } from '../entities/appointment.entity';
 
 export interface AppointmentFilters {
   clientId?: string;

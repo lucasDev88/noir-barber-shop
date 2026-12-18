@@ -1,4 +1,4 @@
-import { Availability } from '../entities/availability.entity';
+import type { Availability } from '../entities/availability.entity';
 
 export interface ProfessionalProps {
   id: string;

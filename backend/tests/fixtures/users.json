@@ -1,0 +1,52 @@
+{
+  "admin": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "admin@noirbarbershop.com",
+    "name": "Admin User",
+    "password": "Admin@123",
+    "role": "ADMIN",
+    "emailVerified": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "professional": {
+    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "email": "professional@noirbarbershop.com",
+    "name": "João Silva",
+    "password": "Prof@123",
+    "role": "PROFESSIONAL",
+    "emailVerified": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "client": {
+    "id": "550e8400-e29b-41d4-a716-446655440002",
+    "email": "client@noirbarbershop.com",
+    "name": "Maria Santos",
+    "password": "Client@123",
+    "role": "CLIENT",
+    "emailVerified": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "client2": {
+    "id": "550e8400-e29b-41d4-a716-446655440003",
+    "email": "client2@noirbarbershop.com",
+    "name": "Pedro Oliveira",
+    "password": "Client@123",
+    "role": "CLIENT",
+    "emailVerified": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  "unverified": {
+    "id": "550e8400-e29b-41d4-a716-446655440004",
+    "email": "unverified@noirbarbershop.com",
+    "name": "Unverified User",
+    "password": "Test@123",
+    "role": "CLIENT",
+    "emailVerified": false,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  }
+}

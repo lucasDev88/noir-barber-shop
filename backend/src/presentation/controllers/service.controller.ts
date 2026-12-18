@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
-import { ServiceUseCases } from '@application/use-cases/service.use-cases';
+import type { Request, Response, NextFunction } from 'express';
+import type { ServiceUseCases } from '@application/use-cases/service.use-cases';
 import { z } from 'zod';
 
 const createServiceSchema = z.object({
@@ -15,15 +15,12 @@ const createServiceSchema = z.object({
 
 const updateServiceSchema = createServiceSchema.partial();
 
-type CreateServiceInput = z.infer<typeof createServiceSchema>;
-type UpdateServiceInput = z.infer<typeof updateServiceSchema>;
-
 export class ServiceController {
   constructor(private readonly serviceUseCases: ServiceUseCases) {}
 
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = createServiceSchema.parse(req.body) as CreateServiceInput;
+      const data = createServiceSchema.parse(req.body);
       const service = await this.serviceUseCases.create(data);
       res.status(201).json(service.toPersistence());
     } catch (error) {
@@ -66,7 +63,7 @@ export class ServiceController {
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const data = updateServiceSchema.parse(req.body) as UpdateServiceInput;
+      const data = updateServiceSchema.parse(req.body);
       const service = await this.serviceUseCases.update(id, data);
       res.json(service.toPersistence());
     } catch (error) {

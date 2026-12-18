@@ -36,10 +36,10 @@ export class AuthUseCases {
     @inject(USER_REPOSITORY) private readonly userRepository: UserRepository
   ) {}
 
-  private readonly JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
-  private readonly JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret';
-  private readonly JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
-  private readonly JWT_REFRESH_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN || '30d';
+  private readonly JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret';
+  private readonly JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret';
+  private readonly JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ?? '7d';
+  private readonly JWT_REFRESH_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN ?? '30d';
 
   async register(dto: RegisterDTO): Promise<{ user: User; tokens: AuthTokens }> {
     // Check if email already exists
@@ -57,7 +57,7 @@ export class AuthUseCases {
       passwordHash,
       name: dto.name,
       phone: dto.phone,
-      role: dto.role || UserRole.CLIENT,
+      role: dto.role ?? UserRole.CLIENT,
     });
 
     const savedUser = await this.userRepository.save(user);
@@ -82,19 +82,21 @@ export class AuthUseCases {
   }
 
   async refreshToken(refreshToken: string): Promise<AuthTokens> {
+    let payload: TokenPayload;
     try {
-      const payload = verify(refreshToken, this.JWT_REFRESH_SECRET) as TokenPayload;
-      const user = await this.userRepository.findById(payload.sub);
-      if (!user) {
-        throw new Error('User not found');
-      }
-      return this.generateTokens(user);
+      payload = verify(refreshToken, this.JWT_REFRESH_SECRET) as TokenPayload;
     } catch {
       throw new Error('Invalid refresh token');
     }
+
+    const user = await this.userRepository.findById(payload.sub);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    return this.generateTokens(user);
   }
 
-  async validateToken(token: string): Promise<TokenPayload> {
+  validateToken(token: string): TokenPayload {
     try {
       return verify(token, this.JWT_SECRET) as TokenPayload;
     } catch {
