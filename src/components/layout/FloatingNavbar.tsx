@@ -1,10 +1,11 @@
 'use client';
 
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Icons } from '../ui/Icons';
-import { Button } from '../ui/Button';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { Button } from '../ui/primitives/Button';
+import { useState, useEffect } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface NavItem {
   path: string;
@@ -22,49 +23,30 @@ const navItems: NavItem[] = [
 
 const FloatingNavbar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { config, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const rafRef = useRef<number | null>(null);
-  const touchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Smooth scroll progress with requestAnimationFrame
-  useEffect(() => {
-    const updateScrollProgress = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = Math.min(scrollTop / docHeight * 100, 100);
-      setScrollProgress(progress);
-      rafRef.current = requestAnimationFrame(updateScrollProgress);
-    };
-    rafRef.current = requestAnimationFrame(updateScrollProgress);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  // Scroll handler for navbar background
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+      const progress = Math.min(
+        window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100,
+        100
+      );
+      setScrollProgress(progress);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Touch handlers for mobile hover simulation
-  const handleTouchStart = useCallback((index: number) => {
-    setHoveredIndex(index);
-    if (touchTimeoutRef.current) clearTimeout(touchTimeoutRef.current);
-    touchTimeoutRef.current = setTimeout(() => setHoveredIndex(null), 2000);
-  }, []);
-
-  const handleTouchEnd = useCallback((_index: number) => {
-    if (touchTimeoutRef.current) clearTimeout(touchTimeoutRef.current);
-    // Keep hovered for a bit on touch devices
-    touchTimeoutRef.current = setTimeout(() => setHoveredIndex(null), 1500);
-  }, []);
+  const handleNavClick = (path: string) => {
+    navigate(path);
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <>
@@ -86,10 +68,8 @@ const FloatingNavbar = () => {
             backdrop-blur-2xl
             border
             transition-all duration-500 ease-out
-            ${isScrolled
-              ? 'bg-barber-950/80 border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)]'
-              : 'bg-barber-950/40 border-white/5 shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-            }
+            glass-medium
+            ${isScrolled ? 'shadow-elevation-3' : 'shadow-elevation-2'}
           `}
           style={{ willChange: 'background-color, box-shadow, border-color' }}
         >
@@ -99,15 +79,11 @@ const FloatingNavbar = () => {
             className="flex items-center gap-2 px-5 py-3 text-accent-400 font-bold text-xl md:text-2xl
               hover:text-accent-300 transition-colors duration-300
               rounded-2xl
+              hover-lift
             "
             aria-label="NOIR BARBER SHOP - Home"
           >
-            <motion.span
-              whileHover={{ scale: 1.15, rotate: 5 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            >
-              <Icons name="crown" className="w-7 h-7" />
-            </motion.span>
+            <Icons name="crown" className="w-7 h-7" animated="pulse" />
             <span className="hidden sm:block tracking-tight">NOIR</span>
           </Link>
 
@@ -118,105 +94,100 @@ const FloatingNavbar = () => {
               const isHovered = hoveredIndex === index;
 
               return (
-                <motion.button
-                  key={item.path}
-                  layout
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 50 }}
-                  whileHover={{
-                    paddingLeft: '1.5rem', // px-6
-                    paddingRight: '1.5rem',
-                    transition: { type: 'spring', stiffness: 300, damping: 50 }
-                  }}
-                  onMouseEnter={() => setHoveredIndex(index)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                  onTouchStart={() => handleTouchStart(index)}
-                  onTouchEnd={() => handleTouchEnd(index)}
-                  onClick={() => window.location.href = item.path}
-                  className={`
-                    relative flex items-center gap-3
-                    rounded-2xl
-                    py-2.5
-                    text-gray-300
-                    font-medium text-fluid-sm
-                    transition-all duration-500 cubic-bezier(0.25, 0.46, 0.45, 0.94)
-                    overflow-hidden
-                    group
-                    ${isActive ? 'text-accent-400 px-6' : 'px-4'}
-                  `}
-                  style={{
-                    willChange: 'padding, background-color, color',
-                    cursor: 'pointer',
-                  }}
-                  aria-label={item.label}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  {/* Active/Hover Background */}
-                  <motion.div
-                    layoutId={`nav-bg-${item.path}`}
+                <AnimatePresence key={item.path} mode="wait">
+                  <motion.button
+                    layout
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                    onMouseEnter={() => setHoveredIndex(index)}
+                    onMouseLeave={() => setHoveredIndex(null)}
+                    onClick={() => handleNavClick(item.path)}
                     className={`
-                      absolute inset-0 rounded-2xl
-                      bg-gradient-to-r from-accent-400/15 to-accent-500/10
+                      relative flex items-center gap-3
+                      rounded-2xl
+                      px-4 py-2.5
+                      text-gray-300
+                      font-medium text-fluid-sm
                       transition-all duration-500 cubic-bezier(0.25, 0.46, 0.45, 0.94)
-                      ${isActive ? 'opacity-100' : 'opacity-0'}
-                      ${isHovered ? 'opacity-100' : ''}
+                      overflow-hidden
+                      group
+                      ${isActive ? 'text-accent-400' : ''}
+                      ${isHovered || isActive ? 'px-6' : 'px-4'}
                     `}
-                    style={{ willChange: 'opacity, background' }}
+                    style={{
+                      willChange: 'padding, background-color, color',
+                      cursor: 'pointer',
+                    }}
+                    aria-label={item.label}
+                    aria-current={isActive ? 'page' : undefined}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    {/* Shimmer effect */}
+                    {/* Active/Hover Background */}
                     <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
-                      animate={{ x: ['-100%', '100%'] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: 'linear' }}
-                      style={{ willChange: 'transform' }}
-                    />
-                  </motion.div>
-
-                  {/* Icon with micro-animation */}
-                  <motion.span
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300"
-                    style={{ willChange: 'background-color, color, transform' }}
-                  >
-                    <Icons
-                      name={item.tablerIcon || item.icon}
+                      layoutId={`nav-bg-${item.path}`}
                       className={`
-                        w-5 h-5
-                        transition-all duration-300
-                        ${isActive ? 'text-accent-400' : 'text-gray-300 group-hover:text-accent-400'}
+                        absolute inset-0 rounded-2xl
+                        bg-gradient-to-r from-accent-400/10 to-accent-500/5
+                        transition-all duration-500 cubic-bezier(0.25, 0.46, 0.45, 0.94)
+                        ${isActive ? 'opacity-100' : 'opacity-0'}
+                        ${isHovered ? 'opacity-100' : ''}
                       `}
-                      style={{ willChange: 'color' }}
+                      style={{ willChange: 'opacity, background' }}
+                    >
+                      {/* Shimmer effect */}
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                        animate={{ x: ['-100%', '100%'] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                        style={{ willChange: 'transform' }}
+                      />
+                    </motion.div>
+
+                    {/* Icon */}
+                    <motion.span
+                      className="flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300"
+                      style={{ willChange: 'background-color, color' }}
+                    >
+                      <Icons
+                        name={item.tablerIcon || item.icon}
+                        className={`
+                          w-5 h-5
+                          transition-all duration-300
+                          ${isActive ? 'text-accent-400' : 'text-gray-300 group-hover:text-accent-400'}
+                        `}
+                        style={{ willChange: 'color' }}
+                        animated={isActive ? 'pulse' : undefined}
+                      />
+                    </motion.span>
+
+                    {/* Label - expands on hover */}
+                    <AnimatePresence mode="popLayout">
+                      {(isHovered || isActive) && (
+                        <motion.span
+                          initial={{ opacity: 0, x: -10, width: 0 }}
+                          animate={{ opacity: 1, x: 0, width: 'auto' }}
+                          exit={{ opacity: 0, x: -10, width: 0 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                          className="whitespace-nowrap text-fluid-sm font-medium"
+                          style={{ willChange: 'opacity, transform, width' }}
+                        >
+                          {item.label}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Active indicator line */}
+                    <motion.div
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-accent-400 rounded-full"
+                      animate={{ width: isActive ? '80%' : 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                      style={{ willChange: 'width' }}
                     />
-                  </motion.span>
-
-                  {/* Label - expands on hover with smooth spring animation */}
-                  <motion.span
-                    initial={{ opacity: 0, x: -10, maxWidth: 0 }}
-                    animate={{
-                      opacity: isHovered || isActive ? 1 : 0,
-                      x: isHovered || isActive ? 0 : -10,
-                      maxWidth: isHovered || isActive ? 200 : 0
-                    }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 50 }}
-                    className="whitespace-nowrap text-fluid-sm font-medium overflow-hidden"
-                    style={{ willChange: 'opacity, transform, maxWidth' }}
-                  >
-                    {item.label}
-                  </motion.span>
-
-                  {/* Active indicator line with glow */}
-                  <motion.div
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-accent-400 rounded-full"
-                    animate={{
-                      width: isActive ? '80%' : 0,
-                      boxShadow: isActive ? '0 0 20px rgba(245,158,11,0.6)' : '0 0 0 rgba(245,158,11,0)'
-                    }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 45 }}
-                    style={{ willChange: 'width, boxShadow' }}
-                  />
-                </motion.button>
+                  </motion.button>
+                </AnimatePresence>
               );
             })}
           </div>
@@ -226,25 +197,37 @@ const FloatingNavbar = () => {
             <Button
               variant="gradient"
               size="md"
-              className="px-6 py-2.5 rounded-2xl font-semibold text-fluid-sm
-                group relative overflow-hidden cursor-pointer"
-              onClick={() => window.location.href = '/booking'}
-              style={{ willChange: 'transform' }}
+              className="rounded-2xl font-semibold text-fluid-sm
+                group relative overflow-hidden right-4"
+              onClick={() => handleNavClick('/booking')}
+              leftIcon={<Icons name="rocket" className="w-4 h-4" animated="bounce" />}
             >
-              <Icons name="rocket" className="w-4 h-4 mr-1.5 group-hover:animate-bounce" />
               <span>Agendar</span>
             </Button>
           </div>
 
+          {/* Theme Toggle */}
+          <motion.button
+            className="lg:hidden p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
+            onClick={toggleTheme}
+            aria-label={`Alternar para tema ${config.theme === 'dark' ? 'claro' : config.theme === 'light' ? 'sistema' : 'escuro'}`}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <Icons name={config.theme === 'dark' ? 'sun' : config.theme === 'light' ? 'contrast' : 'moon'} className="w-5 h-5" />
+          </motion.button>
+
           {/* Mobile Menu Button */}
-          <button
-            className="lg:hidden p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          <motion.button
+            className="lg:hidden p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={isMobileMenuOpen}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
           >
-            <Icons name={isMobileMenuOpen ? 'x' : 'menu'} className="w-6 h-6" />
-          </button>
+            <Icons name={isMobileMenuOpen ? 'x' : 'menu'} className="w-6 h-6" animated={isMobileMenuOpen ? 'spin' : undefined} />
+          </motion.button>
         </motion.div>
       </motion.nav>
 
@@ -264,20 +247,22 @@ const FloatingNavbar = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-              className="fixed inset-y-0 right-0 w-full max-w-sm bg-barber-900 border-l border-white/10 p-8 flex flex-col"
+              className="fixed inset-y-0 right-0 w-full max-w-sm bg-barber-900 border-l border-white/10 p-8 flex flex-col glass-heavy"
             >
               <div className="flex items-center justify-between mb-12">
                 <Link to="/" className="flex items-center gap-2 text-accent-400 font-bold text-2xl" onClick={() => setIsMobileMenuOpen(false)}>
-                  <Icons name="crown" className="w-8 h-8" />
+                  <Icons name="crown" className="w-8 h-8" animated="pulse" />
                   <span>NOIR</span>
                 </Link>
-                <button
+                <motion.button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
                   aria-label="Fechar menu"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
                 >
                   <Icons name="x" className="w-6 h-6" />
-                </button>
+                </motion.button>
               </div>
 
               <nav className="flex-1 flex flex-col gap-3">
@@ -290,17 +275,19 @@ const FloatingNavbar = () => {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 30 }}
                       transition={{ delay: index * 0.05, type: 'spring', stiffness: 300, damping: 30 }}
-                      onClick={() => { window.location.href = item.path; setIsMobileMenuOpen(false); }}
+                      onClick={() => handleNavClick(item.path)}
                       className={`
                         flex items-center gap-4 px-4 py-4 rounded-2xl
                         text-left font-medium text-fluid-base
-                        transition-all duration-300 cursor-pointer
+                        transition-all duration-300
                         ${isActive
                           ? 'bg-accent-400/10 text-accent-400 border border-accent-400/20'
                           : 'text-gray-300 hover:bg-white/5 hover:text-white hover:border-white/10 border border-transparent'
                         }
                       `}
                       style={{ willChange: 'background-color, color, border-color' }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                     >
                       <Icons
                         name={item.tablerIcon || item.icon}
@@ -308,6 +295,7 @@ const FloatingNavbar = () => {
                           w-6 h-6 flex-shrink-0
                           ${isActive ? 'text-accent-400' : 'text-gray-400'}
                         `}
+                        animated={isActive ? 'pulse' : undefined}
                       />
                       <span>{item.label}</span>
                       {isActive && (
@@ -324,20 +312,35 @@ const FloatingNavbar = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: navItems.length * 0.05 + 0.1, type: 'spring', stiffness: 300, damping: 30 }}
-                  onClick={() => { window.location.href = '/booking'; setIsMobileMenuOpen(false); }}
+                  onClick={() => handleNavClick('/booking')}
                   className="mt-4 flex items-center justify-center gap-3 px-6 py-4 rounded-2xl
                     bg-gradient-to-r from-accent-400 to-accent-500
                     text-barber-950 font-bold text-fluid-base
                     hover:from-accent-300 hover:to-accent-400 hover:scale-[1.02] hover:shadow-[0_8px_24px_rgba(245,158,11,0.4)]
                     active:scale-[0.98]
-                    transition-all duration-300 cursor-pointer
+                    transition-all duration-300
                   "
                   style={{ willChange: 'transform, box-shadow' }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <Icons name="rocket" className="w-5 h-5" />
                   <span>Agendar Agora</span>
                 </motion.button>
               </nav>
+
+              {/* Theme Toggle in Mobile Menu */}
+              <div className="border-t border-white/10 pt-4 mb-4">
+                <motion.button
+                  onClick={toggleTheme}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Icons name={config.theme === 'dark' ? 'sun' : config.theme === 'light' ? 'contrast' : 'moon'} className="w-5 h-5" />
+                  <span>Tema: {config.theme === 'dark' ? 'Escuro' : config.theme === 'light' ? 'Claro' : 'Sistema'}</span>
+                </motion.button>
+              </div>
 
               {/* Social Links */}
               <div className="pt-8 border-t border-white/10">
@@ -365,15 +368,15 @@ const FloatingNavbar = () => {
         )}
       </AnimatePresence>
 
-      {/* Scroll Progress Bar - Smooth with RAF */}
+      {/* Scroll Progress Bar - Fixed: now uses state updated in useEffect */}
       <motion.div
         className="fixed top-0 left-0 h-0.5 z-50 bg-gradient-to-r from-accent-400 to-accent-500"
+        style={{ width: `${scrollProgress}%` }}
         animate={{ width: `${scrollProgress}%` }}
         transition={{ duration: 0.1, ease: 'linear' }}
-        style={{ willChange: 'width' }}
       />
     </>
   );
 };
 
-export { FloatingNavbar };
+export default FloatingNavbar;
