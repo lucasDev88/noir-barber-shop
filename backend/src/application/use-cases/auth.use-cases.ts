@@ -36,10 +36,21 @@ export class AuthUseCases {
     @inject(USER_REPOSITORY) private readonly userRepository: UserRepository
   ) {}
 
-  private readonly JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret';
-  private readonly JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret';
+  private readonly JWT_SECRET = this.getRequiredEnv('JWT_SECRET');
+  private readonly JWT_REFRESH_SECRET = this.getRequiredEnv('JWT_REFRESH_SECRET');
   private readonly JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ?? '7d';
   private readonly JWT_REFRESH_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN ?? '30d';
+
+  private getRequiredEnv(key: string): string {
+    const value = process.env[key];
+    if (!value) {
+      throw new Error(`${key} environment variable is required but not set`);
+    }
+    if (value.length < 32) {
+      throw new Error(`${key} must be at least 32 characters long`);
+    }
+    return value;
+  }
 
   async register(dto: RegisterDTO): Promise<{ user: User; tokens: AuthTokens }> {
     // Check if email already exists

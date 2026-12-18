@@ -1,6 +1,10 @@
 import { vi, beforeEach, afterEach } from 'vitest';
 
 // Unit test setup - no database, no testcontainers
+// Set required environment variables for AuthUseCases
+process.env.JWT_SECRET = 'test-jwt-secret-key-that-is-at-least-32-chars-long';
+process.env.JWT_REFRESH_SECRET = 'test-jwt-refresh-secret-key-at-least-32-chars';
+
 beforeEach(() => {
   vi.clearAllMocks();
 });

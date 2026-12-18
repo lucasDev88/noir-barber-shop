@@ -2,6 +2,13 @@ import type { Request, Response, NextFunction } from 'express';
 import type { ServiceUseCases } from '@application/use-cases/service.use-cases';
 import { z } from 'zod';
 
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    role: string;
+  };
+}
+
 const createServiceSchema = z.object({
   name: z.string().min(1).max(100),
   description: z.string().min(1).max(500),
@@ -71,9 +78,20 @@ export class ServiceController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction) {
+  async delete(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const { id } = req.params;
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+
+      // Services are admin-only resources - authorization already enforced at route level
+      // This is defense in depth
+      if (user.role !== 'ADMIN') {
+        return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+
+      const { id } = req.params as { id: string };
       await this.serviceUseCases.delete(id);
       res.status(204).send();
     } catch (error) {

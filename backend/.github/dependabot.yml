@@ -33,6 +33,20 @@ updates:
           - "tsx"
           - "typescript"
         update-types: ["minor", "patch"]
+      # Security-critical packages - allow major updates with review
+      security-updates:
+        patterns:
+          - "helmet"
+          - "cors"
+          - "express-rate-limit"
+          - "jsonwebtoken"
+          - "bcryptjs"
+          - "zod"
+          - "prisma"
+          - "@prisma/client"
+          - "stripe"
+          - "crypto"
+        update-types: ["major", "minor", "patch"]
     labels:
       - "dependencies"
       - "automated"

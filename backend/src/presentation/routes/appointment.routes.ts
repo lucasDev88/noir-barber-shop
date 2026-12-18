@@ -9,6 +9,7 @@ import type { AppointmentRepository } from '@domain/repositories/appointment.rep
 import type { ProfessionalRepository } from '@domain/repositories/professional.repository';
 import type { ServiceRepository } from '@domain/repositories/service.repository';
 import { asyncHandler } from '../middleware/async.handler';
+import { authorize } from '../middleware/auth.middleware';
 
 const router = Router();
 
@@ -19,14 +20,20 @@ const serviceRepository = container.get<ServiceRepository>(SERVICE_REPOSITORY);
 const appointmentUseCases = new AppointmentUseCases(appointmentRepository, professionalRepository, serviceRepository);
 const appointmentController = new AppointmentController(appointmentUseCases);
 
-// Routes
+// Routes - All authenticated users can create appointments for themselves
+router.post('/', asyncHandler(appointmentController.create.bind(appointmentController)));
+
+// Read access - users can see their own, professionals can see theirs, admins see all
 router.get('/', asyncHandler(appointmentController.findAll.bind(appointmentController)));
 router.get('/:id', asyncHandler(appointmentController.findById.bind(appointmentController)));
 router.get('/client/:clientId', asyncHandler(appointmentController.findByClient.bind(appointmentController)));
 router.get('/professional/:professionalId', asyncHandler(appointmentController.findByProfessional.bind(appointmentController)));
 router.get('/professional/:professionalId/slots', asyncHandler(appointmentController.getAvailableSlots.bind(appointmentController)));
-router.post('/', asyncHandler(appointmentController.create.bind(appointmentController)));
+
+// Update - users can update their own (with ownership check in controller), admins can update any
 router.put('/:id', asyncHandler(appointmentController.update.bind(appointmentController)));
-router.delete('/:id', asyncHandler(appointmentController.delete.bind(appointmentController)));
+
+// Delete - Admin only (or ownership check in controller)
+router.delete('/:id', authorize('ADMIN'), asyncHandler(appointmentController.delete.bind(appointmentController)));
 
 export default router;

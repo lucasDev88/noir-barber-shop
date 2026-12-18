@@ -4,7 +4,6 @@ import { AppointmentStatus } from '@domain/entities/appointment.entity';
 import { z } from 'zod';
 
 const createAppointmentSchema = z.object({
-  clientId: z.string().min(1),
   professionalId: z.string().min(1),
   serviceId: z.string().min(1),
   date: z.string().datetime(),
@@ -17,19 +16,29 @@ const updateAppointmentSchema = z.object({
   time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/).optional(),
   status: z.nativeEnum(AppointmentStatus).optional(),
   notes: z.string().optional(),
-  clientId: z.string().min(1).optional(),
-  professionalId: z.string().min(1).optional(),
-  serviceId: z.string().min(1).optional(),
 });
+
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    role: string;
+  };
+}
 
 export class AppointmentController {
   constructor(private readonly appointmentUseCases: AppointmentUseCases) {}
 
-  async create(req: Request, res: Response, next: NextFunction) {
+  async create(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+
       const data = createAppointmentSchema.parse(req.body);
       const appointment = await this.appointmentUseCases.create({
         ...data,
+        clientId: user.id, // Force ownership - authenticated user can only book for themselves
         date: new Date(data.date),
       });
       res.status(201).json(appointment.toPersistence());
@@ -146,9 +155,25 @@ export class AppointmentController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction) {
+  async delete(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+
       const { id } = req.params;
+      const appointment = await this.appointmentUseCases.findById(id);
+      if (!appointment) {
+        return res.status(404).json({ error: 'Appointment not found' });
+      }
+
+      // Ownership check: users can only delete their own appointments, admins can delete any
+      const isAdmin = user.role === 'ADMIN';
+      if (!isAdmin && appointment.clientId !== user.id) {
+        return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+
       await this.appointmentUseCases.delete(id);
       res.status(204).send();
     } catch (error) {

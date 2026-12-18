@@ -20,8 +20,9 @@ describe('AuthUseCases', () => {
 
   beforeEach(() => {
     // Reset environment variables for consistent tests BEFORE creating AuthUseCases
-    vi.stubEnv('JWT_SECRET', 'test-secret');
-    vi.stubEnv('JWT_REFRESH_SECRET', 'test-refresh-secret');
+    // Must be at least 32 chars due to validation in AuthUseCases.getRequiredEnv
+    vi.stubEnv('JWT_SECRET', 'test-jwt-secret-key-that-is-at-least-32-chars-long');
+    vi.stubEnv('JWT_REFRESH_SECRET', 'test-jwt-refresh-secret-key-at-least-32-chars');
     vi.stubEnv('JWT_EXPIRES_IN', '1h');
     vi.stubEnv('JWT_REFRESH_EXPIRES_IN', '7d');
 
@@ -176,7 +177,7 @@ describe('AuthUseCases', () => {
 
       const refreshToken = sign(
         { sub: mockUser.id, email: mockUser.email, role: mockUser.role },
-        'test-refresh-secret',
+        'test-jwt-refresh-secret-key-at-least-32-chars',
         { expiresIn: '7d' }
       );
 
@@ -205,7 +206,7 @@ describe('AuthUseCases', () => {
 
       const refreshToken = sign(
         { sub: mockUser.id, email: mockUser.email, role: mockUser.role },
-        'test-refresh-secret',
+        'test-jwt-refresh-secret-key-at-least-32-chars',
         { expiresIn: '7d' }
       );
 
@@ -218,7 +219,7 @@ describe('AuthUseCases', () => {
   describe('validateToken', () => {
     it('should return payload for valid token', async () => {
       const payload = { sub: 'user-id', email: 'test@example.com', role: UserRole.CLIENT };
-      const token = sign(payload, 'test-secret', { expiresIn: '1h' });
+      const token = sign(payload, 'test-jwt-secret-key-that-is-at-least-32-chars-long', { expiresIn: '1h' });
 
       const result = await authUseCases.validateToken(token);
 
@@ -234,7 +235,7 @@ describe('AuthUseCases', () => {
     it('should throw error for expired token', () => {
       const token = sign(
         { sub: 'user-id', email: 'test@example.com', role: UserRole.CLIENT },
-        'test-secret',
+        'test-jwt-secret-key-that-is-at-least-32-chars-long',
         { expiresIn: '-1s' }
       );
 
@@ -362,7 +363,7 @@ describe('AuthController', () => {
 
       mockRequest.body = {
         email: 'test@example.com',
-        password: 'password123',
+        password: 'Password123!@#',
         name: 'Test User',
       };
 
@@ -381,7 +382,7 @@ describe('AuthController', () => {
     it('should call next with error on registration failure', async () => {
       mockRequest.body = {
         email: 'test@example.com',
-        password: 'password123',
+        password: 'Password123!@#',
         name: 'Test User',
       };
 
@@ -503,19 +504,19 @@ describe('AuthController', () => {
       const mockUser = { id: 'user-id', email: 'test@example.com', name: 'Test User', role: UserRole.CLIENT };
 
       (mockRequest as any).user = mockUser;
-      mockRequest.body = { currentPassword: 'current', newPassword: 'new-password-123' };
+      mockRequest.body = { currentPassword: 'CurrentPass123!', newPassword: 'NewPass123!@#$' };
       mockAuthUseCases.changePassword.mockResolvedValue(undefined);
 
       await authController.changePassword(mockRequest as Request, mockResponse as Response, mockNext);
 
       expect(mockResponse.status).toHaveBeenCalledWith(204);
       expect(mockResponse.send).toHaveBeenCalled();
-      expect(mockAuthUseCases.changePassword).toHaveBeenCalledWith('user-id', 'current', 'new-password-123');
+      expect(mockAuthUseCases.changePassword).toHaveBeenCalledWith('user-id', 'CurrentPass123!', 'NewPass123!@#$');
     });
 
     it('should return 401 when not authenticated', async () => {
       (mockRequest as any).user = null;
-      mockRequest.body = { currentPassword: 'current', newPassword: 'new-password-123' };
+      mockRequest.body = { currentPassword: 'CurrentPass123!', newPassword: 'NewPass123!@#$' };
 
       await authController.changePassword(mockRequest as Request, mockResponse as Response, mockNext);
 
@@ -526,7 +527,7 @@ describe('AuthController', () => {
     it('should call next with error on failure', async () => {
       const mockUser = { id: 'user-id', email: 'test@example.com', name: 'Test User', role: UserRole.CLIENT };
       (mockRequest as any).user = mockUser;
-      mockRequest.body = { currentPassword: 'wrong', newPassword: 'new-password-123' };
+      mockRequest.body = { currentPassword: 'WrongPass123!', newPassword: 'NewPass123!@#$' };
 
       const error = new Error('Current password is incorrect');
       mockAuthUseCases.changePassword.mockRejectedValue(error);
